@@ -1,0 +1,88 @@
+{
+  "colors": {
+    "text": {
+      "primary": "#000000",
+      "secondary": "oklch(0.373 0.034 259.733)", 
+      "gray700": "#374151"
+    },
+    "button": {
+      "primaryBg": "#000000",
+      "primaryText": "#ffffff",
+      "secondaryBg": "#ffffff",
+      "secondaryText": "#000000",
+      "border": "#000000"
+    }
+  },
+  "typography": {
+    "fonts": {
+      "base": "ui-sans-serif, system-ui, sans-serif"
+    },
+    "sizes": {
+      "h1": "72px",
+      "paragraph": "18px",
+      "nav": "14px",
+      "button": "16px"
+    },
+    "weights": {
+      "regular": 400,
+      "semibold": 600,
+      "bold": 700
+    },
+    "tracking": {
+      "tight": "-0.02em",
+      "normal": "0em"
+    },
+    "leading": {
+      "tight": "1.1",
+      "normal": "1.5"
+    }
+  },
+  "spacing": {
+    "none": "0px",
+    "xs": "4px",
+    "sm": "8px",
+    "md": "16px",
+    "lg": "24px",
+    "xl": "32px"
+  },
+  "components": {
+    "heading": {
+      "fontSize": "72px",
+      "fontWeight": 600,
+      "lineHeight": "1.1",
+      "color": "#000000",
+      "margin": "24px 0px 0px 0px"
+    },
+    "paragraph": {
+      "fontSize": "18px",
+      "fontWeight": 400,
+      "lineHeight": "1.5",
+      "color": "oklch(0.373 0.034 259.733)",
+      "margin": "24px 0px 0px 0px"
+    },
+    "navItem": {
+      "fontSize": "14px",
+      "fontWeight": 400,
+      "color": "oklch(0.373 0.034 259.733)",
+      "hoverColor": "#000000",
+      "spacing": "16px"
+    },
+    "buttonPrimary": {
+      "fontSize": "16px",
+      "fontWeight": 600,
+      "color": "#ffffff",
+      "backgroundColor": "#000000",
+      "padding": "12px 24px",
+      "borderRadius": "8px"
+    },
+    "buttonSecondary": {
+      "fontSize": "16px",
+      "fontWeight": 600,
+      "color": "#000000",
+      "backgroundColor": "#ffffff",
+      "padding": "12px 24px",
+      "borderRadius": "8px",
+      "border": "1px solid #000000"
+    }
+  }
+}

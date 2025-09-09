@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+:root {
+  /* Design System Colors */
+  --color-text-primary: #000000;
+  --color-text-secondary: oklch(0.373 0.034 259.733);
+  --color-text-gray700: #374151;
+  
+  --color-button-primary-bg: #000000;
+  --color-button-primary-text: #ffffff;
+  --color-button-secondary-bg: #ffffff;
+  --color-button-secondary-text: #000000;
+  --color-button-border: #000000;
+  
+  /* Design System Typography */
+  --font-base: ui-sans-serif, system-ui, sans-serif;
+  --font-size-h1: 72px;
+  --font-size-paragraph: 18px;
+  --font-size-nav: 14px;
+  --font-size-button: 16px;
+  
+  --font-weight-regular: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  
+  --letter-spacing-tight: -0.02em;
+  --letter-spacing-normal: 0em;
+  
+  --line-height-tight: 1.1;
+  --line-height-normal: 1.5;
+  
+  /* Design System Spacing */
+  --spacing-none: 0px;
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  
+  /* Component Styles */
+  --heading-font-size: 72px;
+  --heading-font-weight: 600;
+  --heading-line-height: 1.1;
+  --heading-color: #000000;
+  --heading-margin: 24px 0px 0px 0px;
+  
+  --paragraph-font-size: 18px;
+  --paragraph-font-weight: 400;
+  --paragraph-line-height: 1.5;
+  --paragraph-color: oklch(0.373 0.034 259.733);
+  --paragraph-margin: 24px 0px 0px 0px;
+  
+  --nav-item-font-size: 14px;
+  --nav-item-font-weight: 400;
+  --nav-item-color: oklch(0.373 0.034 259.733);
+  --nav-item-hover-color: #000000;
+  --nav-item-spacing: 16px;
+  
+  --button-primary-font-size: 16px;
+  --button-primary-font-weight: 600;
+  --button-primary-color: #ffffff;
+  --button-primary-bg: #000000;
+  --button-primary-padding: 12px 24px;
+  --button-primary-border-radius: 8px;
+  
+  --button-secondary-font-size: 16px;
+  --button-secondary-font-weight: 600;
+  --button-secondary-color: #000000;
+  --button-secondary-bg: #ffffff;
+  --button-secondary-padding: 12px 24px;
+  --button-secondary-border-radius: 8px;
+  --button-secondary-border: 1px solid #000000;
+}
+
+@theme inline {
+  --color-background: #ffffff;
+  --color-foreground: var(--color-text-primary);
+  --font-sans: var(--font-base);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-base);
+  font-size: var(--font-size-paragraph);
+  line-height: var(--line-height-normal);
+}
+
+/* Design System Component Classes */
+.heading {
+  font-size: var(--heading-font-size);
+  font-weight: var(--heading-font-weight);
+  line-height: var(--heading-line-height);
+  color: var(--heading-color);
+  margin: var(--heading-margin);
+}
+
+.paragraph {
+  font-size: var(--paragraph-font-size);
+  font-weight: var(--paragraph-font-weight);
+  line-height: var(--paragraph-line-height);
+  color: var(--paragraph-color);
+  margin: var(--paragraph-margin);
+}
+
+.nav-item {
+  font-size: var(--nav-item-font-size);
+  font-weight: var(--nav-item-font-weight);
+  color: var(--nav-item-color);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.nav-item:hover {
+  color: var(--nav-item-hover-color);
+}
+
+.button-primary {
+  font-size: var(--button-primary-font-size);
+  font-weight: var(--button-primary-font-weight);
+  color: var(--button-primary-color);
+  background-color: var(--button-primary-bg);
+  padding: var(--button-primary-padding);
+  border-radius: var(--button-primary-border-radius);
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.button-primary:hover {
+  opacity: 0.9;
+}
+
+.button-secondary {
+  font-size: var(--button-secondary-font-size);
+  font-weight: var(--button-secondary-font-weight);
+  color: var(--button-secondary-color);
+  background-color: var(--button-secondary-bg);
+  padding: var(--button-secondary-padding);
+  border-radius: var(--button-secondary-border-radius);
+  border: var(--button-secondary-border);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.button-secondary:hover {
+  background-color: #f5f5f5;
+}
