@@ -147,3 +147,13 @@ body {
 .button-secondary:hover {
   background-color: #f5f5f5;
 }
+
+/* Custom animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
