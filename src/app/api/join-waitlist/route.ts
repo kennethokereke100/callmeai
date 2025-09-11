@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+
+if (!supabaseUrl || !serviceRoleKey) {
+  throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
+}
+
+export const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
 
 // Helper function to normalize phone number (strip non-digits)
 function normalizePhoneNumber(phoneNumber: string): string {
@@ -17,6 +21,7 @@ export async function POST(req: Request) {
   }
 
   try {
+    console.log("Using Supabase URL:", process.env.NEXT_PUBLIC_SUPABASE_URL ? "set" : "undefined");
     console.log('=== Join Waitlist API Started ===');
     
     const { phone_code, phone_number } = await req.json();
@@ -46,7 +51,7 @@ export async function POST(req: Request) {
 
     // Insert into Supabase waitlist table with correct schema
     console.log('Inserting into Supabase...');
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from("waitlist")
       .insert([{ 
         phone_code,
