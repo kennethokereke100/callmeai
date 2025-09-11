@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import CallInterface from "./CallInterface";
 
@@ -10,25 +10,38 @@ interface TwoPhoneDemoProps {
 export default function TwoPhoneDemo({ activeTab = "text" }: TwoPhoneDemoProps) {
   const [step, setStep] = useState(0);
   const [rightStep, setRightStep] = useState(0);
+  const [animationKey, setAnimationKey] = useState(0); // Key to force re-render of animation
+
+  // Function to reset animation sequence
+  const resetAnimation = useCallback(() => {
+    setStep(0);
+    setRightStep(0);
+    setAnimationKey(prev => prev + 1); // Force re-render of animation
+  }, []);
 
   useEffect(() => {
+    // Reset states when tab changes
+    setStep(0);
+    setRightStep(0);
+
+    let animationTimers: NodeJS.Timeout[] = [];
+
     const startAnimation = () => {
       if (activeTab === "call") {
-        // Call tab: wait 5 seconds then show right phone
-        const sequence = [
-          setTimeout(() => setRightStep(1), 5000), // Start right phone loader after 5 seconds
-          setTimeout(() => setRightStep(2), 8000), // Show Airbnb screen
+        // Call tab: wait 2 seconds then show right phone
+        animationTimers = [
+          setTimeout(() => setRightStep(1), 2000), // Start right phone loader after 2 seconds
+          setTimeout(() => setRightStep(2), 5000), // Show Airbnb screen after 5 seconds
           setTimeout(() => {
             setStep(0);
             setRightStep(0);
-            // Restart the animation
+            // Restart the animation after showing Airbnb for 4 seconds
             setTimeout(startAnimation, 0);
-          }, 12000), // Reset
+          }, 9000), // Reset after 9 seconds total
         ];
-        return sequence;
-      } else {
+      } else if (activeTab === "text") {
         // Text tab: original chat animation
-        const sequence = [
+        animationTimers = [
           setTimeout(() => setStep(1), 0), // AI first msg
           setTimeout(() => setStep(2), 1000), // Typing dots before user msg
           setTimeout(() => setStep(3), 1500), // User msg
@@ -45,13 +58,26 @@ export default function TwoPhoneDemo({ activeTab = "text" }: TwoPhoneDemoProps) 
             setTimeout(startAnimation, 0);
           }, 14000), // Reset
         ];
-        return sequence;
       }
     };
 
-    const timers = startAnimation();
-    return () => timers.forEach(clearTimeout);
-  }, [activeTab]);
+    // Only start animation if not deploy tab
+    if (activeTab !== "deploy") {
+      // Small delay to prevent flashing when switching tabs
+      const startTimer = setTimeout(() => {
+        startAnimation();
+      }, 100);
+
+      return () => {
+        clearTimeout(startTimer);
+        animationTimers.forEach(clearTimeout);
+      };
+    }
+
+    return () => {
+      animationTimers.forEach(clearTimeout);
+    };
+  }, [activeTab, animationKey]);
 
   return (
     <section className="py-12 sm:py-16 lg:py-20 bg-white flex flex-row justify-center gap-1 sm:gap-4 lg:gap-8">
@@ -66,7 +92,7 @@ export default function TwoPhoneDemo({ activeTab = "text" }: TwoPhoneDemoProps) 
         />
         <div className="w-full h-full bg-white rounded-[17px] sm:rounded-[20px] lg:rounded-[28px] overflow-hidden flex flex-col relative z-10">
           {activeTab === "call" ? (
-            <CallInterface />
+            <CallInterface onTimerReset={resetAnimation} />
           ) : (
             <>
               {/* Header */}
@@ -100,7 +126,7 @@ export default function TwoPhoneDemo({ activeTab = "text" }: TwoPhoneDemoProps) 
                 
                 {step >= 3 && (
                   <div className="bg-blue-500 text-white rounded-lg px-2 sm:px-2.5 lg:px-3 py-1 sm:py-1.5 lg:py-2 max-w-[80%] ml-auto text-xs sm:text-xs lg:text-sm opacity-0 animate-[fadeIn_0.5s_ease-in-out_forwards] text-left">
-                    Let's build Airbnb
+                    Let&apos;s build Airbnb
                   </div>
                 )}
                 

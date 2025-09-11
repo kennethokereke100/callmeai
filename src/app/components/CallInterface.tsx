@@ -1,16 +1,56 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
-export default function CallInterface() {
+interface CallInterfaceProps {
+  onTimerReset?: () => void;
+}
+
+export default function CallInterface({ onTimerReset }: CallInterfaceProps) {
   const [callTime, setCallTime] = useState(0);
+  const [isVisible, setIsVisible] = useState(true);
+  const componentRef = useRef<HTMLDivElement>(null);
 
+  // Intersection Observer to detect when component is visible
   useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const visible = entry.isIntersecting;
+        setIsVisible(visible);
+        
+        // Reset timer when component becomes invisible
+        if (!visible) {
+          setCallTime(0);
+          onTimerReset?.();
+        }
+      },
+      {
+        threshold: 0.1, // Trigger when 10% of component is visible
+        rootMargin: '0px 0px -50px 0px' // Add some margin to trigger earlier
+      }
+    );
+
+    const currentRef = componentRef.current;
+    if (currentRef) {
+      observer.observe(currentRef);
+    }
+
+    return () => {
+      if (currentRef) {
+        observer.unobserve(currentRef);
+      }
+    };
+  }, [onTimerReset]);
+
+  // Timer effect - only run when component is visible
+  useEffect(() => {
+    if (!isVisible) return;
+
     const interval = setInterval(() => {
       setCallTime(prev => prev + 1);
     }, 1000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [isVisible]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -19,7 +59,7 @@ export default function CallInterface() {
   };
 
   return (
-    <div className="w-full h-full bg-gray-800 flex flex-col">
+    <div ref={componentRef} className="w-full h-full bg-gray-800 flex flex-col">
       {/* Status Bar */}
       <div className="flex justify-between items-center px-3 sm:px-4 lg:px-6 py-1 sm:py-1.5 lg:py-2 text-white text-xs sm:text-sm">
         <div>11:58</div>

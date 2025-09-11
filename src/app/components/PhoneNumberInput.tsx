@@ -20,8 +20,10 @@ export default function PhoneNumberInput({
   const [searchQuery, setSearchQuery] = useState("");
   const [filteredCountries, setFilteredCountries] = useState(countries);
   const phoneInputRef = useRef<HTMLInputElement>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const maskRef = useRef<any>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Initialize IMask for phone number formatting
   useEffect(() => {
@@ -69,6 +71,38 @@ export default function PhoneNumberInput({
     }
   }, [isDropdownOpen]);
 
+  // Handle keyboard events and prevent body scroll when bottom sheet is open
+  useEffect(() => {
+    if (isDropdownOpen) {
+      // Prevent body scroll on mobile when bottom sheet is open
+      document.body.style.overflow = 'hidden';
+      
+      // Handle escape key
+      const handleEscape = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          setIsDropdownOpen(false);
+        }
+      };
+      
+      // Handle click outside for desktop dropdown
+      const handleClickOutside = (e: MouseEvent) => {
+        if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+          setIsDropdownOpen(false);
+        }
+      };
+      
+      document.addEventListener('keydown', handleEscape);
+      document.addEventListener('mousedown', handleClickOutside);
+      
+      return () => {
+        document.body.style.overflow = 'unset';
+        document.removeEventListener('keydown', handleEscape);
+        document.removeEventListener('mousedown', handleClickOutside);
+      };
+    }
+  }, [isDropdownOpen]);
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleCountrySelect = (country: any) => {
     setSelectedCountry(country);
     setIsDropdownOpen(false);
@@ -98,7 +132,7 @@ export default function PhoneNumberInput({
   return (
     <div className="flex w-full">
       {/* Country Code Dropdown */}
-      <div className="relative">
+      <div className="relative" ref={dropdownRef}>
         <button
           type="button"
           onClick={handleDropdownToggle}
@@ -116,9 +150,9 @@ export default function PhoneNumberInput({
           </svg>
         </button>
 
-        {/* Dropdown Menu */}
+        {/* Dropdown Menu - Desktop */}
         {isDropdownOpen && (
-          <div className="absolute top-full left-0 z-50 w-72 sm:w-80 max-h-60 overflow-hidden bg-white border border-gray-300 rounded-md shadow-lg mt-1">
+          <div className="hidden lg:block absolute top-full left-0 z-50 w-72 sm:w-80 max-h-60 overflow-hidden bg-white border border-gray-300 rounded-md shadow-lg mt-1">
             {/* Search Input */}
             <div className="p-3 border-b border-gray-200">
               <input
@@ -151,6 +185,64 @@ export default function PhoneNumberInput({
                   No countries found
                 </div>
               )}
+            </div>
+          </div>
+        )}
+
+        {/* Bottom Sheet - Mobile/Tablet */}
+        {isDropdownOpen && (
+          <div className="lg:hidden fixed inset-0 z-50 flex items-end justify-center">
+            {/* Backdrop */}
+            <div 
+              className="absolute inset-0 bg-black/75"
+              onClick={() => setIsDropdownOpen(false)}
+            />
+            
+            {/* Bottom Sheet */}
+            <div className="relative w-full bg-white rounded-t-xl shadow-xl transform transition-transform duration-300 ease-out max-h-[80vh] flex flex-col">
+              {/* Handle */}
+              <div className="flex justify-center pt-3 pb-2">
+                <div className="w-12 h-1 bg-gray-300 rounded-full"></div>
+              </div>
+              
+              {/* Header */}
+              <div className="px-4 pb-3 border-b border-gray-200">
+                <h3 className="text-lg font-semibold text-gray-900">Select Country</h3>
+              </div>
+              
+              {/* Search Input */}
+              <div className="p-4 border-b border-gray-200">
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  placeholder="Search countries..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:border-black focus:ring-black focus:outline-none focus:ring-1"
+                />
+              </div>
+              
+              {/* Countries List */}
+              <div className="flex-1 overflow-y-auto min-h-0">
+                {filteredCountries.length > 0 ? (
+                  filteredCountries.map((country, index) => (
+                    <button
+                      key={index}
+                      type="button"
+                      onClick={() => handleCountrySelect(country)}
+                      className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-gray-50 focus:bg-gray-50 focus:outline-none border-b border-gray-100 last:border-b-0"
+                    >
+                      <span className="text-lg">{country.flag}</span>
+                      <span className="flex-1 text-sm text-gray-700">{country.name}</span>
+                      <span className="text-sm font-medium text-gray-500">{country.dialCode}</span>
+                    </button>
+                  ))
+                ) : (
+                  <div className="px-4 py-6 text-sm text-gray-500 text-center">
+                    No countries found
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         )}
