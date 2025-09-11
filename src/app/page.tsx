@@ -76,7 +76,7 @@ export default function Page() {
   };
 
   return (
-    <>
+    <div className="page-container">
       {/* Navbar */}
       <header
         className={`sticky top-0 z-50 flex justify-between items-center px-4 sm:px-6 lg:px-12 py-4 sm:py-6 transition-all duration-300 ${
@@ -232,6 +232,6 @@ export default function Page() {
 
       {/* Footer */}
       <Footer />
-    </>
+    </div>
   );
 }

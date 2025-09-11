@@ -43,8 +43,8 @@ export default function ThankYouPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto text-center">
+    <div className="min-h-screen bg-white flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 page-container">
+      <div className="max-w-4xl mx-auto text-center w-full">
         {/* Header */}
         <h1
           className="heading text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl mb-6"

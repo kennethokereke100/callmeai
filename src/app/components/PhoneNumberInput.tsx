@@ -19,6 +19,7 @@ export default function PhoneNumberInput({
   const [phoneNumber, setPhoneNumber] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [filteredCountries, setFilteredCountries] = useState(countries);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
   const phoneInputRef = useRef<HTMLInputElement>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const maskRef = useRef<any>(null);
@@ -91,13 +92,39 @@ export default function PhoneNumberInput({
         }
       };
       
+      // Handle keyboard height changes on mobile
+      const handleResize = () => {
+        const currentViewportHeight = window.visualViewport?.height || window.innerHeight;
+        const heightDifference = window.innerHeight - currentViewportHeight;
+        setKeyboardHeight(Math.max(0, heightDifference));
+      };
+      
+      // Handle visual viewport changes (better for mobile keyboards)
+      const handleVisualViewportChange = () => {
+        if (window.visualViewport) {
+          const heightDifference = window.innerHeight - window.visualViewport.height;
+          setKeyboardHeight(Math.max(0, heightDifference));
+        }
+      };
+      
       document.addEventListener('keydown', handleEscape);
       document.addEventListener('mousedown', handleClickOutside);
+      window.addEventListener('resize', handleResize);
+      
+      // Use visual viewport API if available (better for mobile)
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', handleVisualViewportChange);
+      }
       
       return () => {
         document.body.style.overflow = 'unset';
         document.removeEventListener('keydown', handleEscape);
         document.removeEventListener('mousedown', handleClickOutside);
+        window.removeEventListener('resize', handleResize);
+        if (window.visualViewport) {
+          window.visualViewport.removeEventListener('resize', handleVisualViewportChange);
+        }
+        setKeyboardHeight(0);
       };
     }
   }, [isDropdownOpen]);
@@ -161,7 +188,8 @@ export default function PhoneNumberInput({
                 placeholder="Search countries..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:border-black focus:ring-black focus:outline-none focus:ring-1"
+                className="w-full px-3 py-2 text-base border border-gray-300 rounded-md focus:border-black focus:ring-black focus:outline-none focus:ring-1"
+                style={{ fontSize: '16px' }}
               />
             </div>
             
@@ -199,7 +227,18 @@ export default function PhoneNumberInput({
             />
             
             {/* Bottom Sheet */}
-            <div className="relative w-full bg-white rounded-t-xl shadow-xl transform transition-transform duration-300 ease-out max-h-[80vh] flex flex-col">
+            <div 
+              className="relative w-full bg-white rounded-t-xl shadow-xl transform transition-transform duration-300 ease-out flex flex-col"
+              style={{
+                height: keyboardHeight > 0 
+                  ? `calc(100vh - ${keyboardHeight}px - 20px)` 
+                  : '80vh',
+                maxHeight: keyboardHeight > 0 
+                  ? `calc(100vh - ${keyboardHeight}px - 20px)` 
+                  : '80vh',
+                marginBottom: keyboardHeight > 0 ? '10px' : '0px'
+              }}
+            >
               {/* Handle */}
               <div className="flex justify-center pt-3 pb-2">
                 <div className="w-12 h-1 bg-gray-300 rounded-full"></div>
@@ -218,12 +257,23 @@ export default function PhoneNumberInput({
                   placeholder="Search countries..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:border-black focus:ring-black focus:outline-none focus:ring-1"
+                  className="w-full px-3 py-2 text-base border border-gray-300 rounded-md focus:border-black focus:ring-black focus:outline-none focus:ring-1"
+                  style={{ fontSize: '16px' }}
                 />
               </div>
               
               {/* Countries List */}
-              <div className="flex-1 overflow-y-auto min-h-0">
+              <div 
+                className="flex-1 overflow-y-auto min-h-0"
+                style={{
+                  height: keyboardHeight > 0 
+                    ? `calc(100vh - ${keyboardHeight}px - 200px)` 
+                    : 'calc(80vh - 200px)',
+                  maxHeight: keyboardHeight > 0 
+                    ? `calc(100vh - ${keyboardHeight}px - 200px)` 
+                    : 'calc(80vh - 200px)'
+                }}
+              >
                 {filteredCountries.length > 0 ? (
                   filteredCountries.map((country, index) => (
                     <button
@@ -238,7 +288,7 @@ export default function PhoneNumberInput({
                     </button>
                   ))
                 ) : (
-                  <div className="px-4 py-6 text-sm text-gray-500 text-center">
+                  <div className="px-4 py-6 text-sm text-gray-500 text-center flex items-center justify-center h-full">
                     No countries found
                   </div>
                 )}
